@@ -1,48 +1,23 @@
 # bin/blob-sha256.txt -- sha256 gate for bin/fetch-blobs.sh
 #
-# Every binary that bin/fetch-blobs.sh copies must be listed here with the sha256
-# of the exact bytes at the pinned commit (UPSTREAM_REF). The script copies only
-# the files listed below; a file missing from this list is not copied, and a file
-# whose hash does not match causes the script to delete what it copied and exit 1.
-#
-# Format:
-#   <sha256>  <path relative to client/>
-#
-#   * comment (leading '#') and blank lines are ignored;
-#   * <sha256> is 64 lowercase hex characters, then exactly two spaces;
-#   * the token <none> means "hash not recorded yet": the fetch fails closed.
-#     Replace it with a real hash. Never invent one.
-#
-# How to fill an entry. From a clean tree and a checkout of UPSTREAM_REF at
-# github.com/kuzia15/SAMP-Mobile that you have inspected yourself:
-#
-#   git checkout <UPSTREAM_REF>
-#   sha256sum app/src/main/jniLibs/arm64-v8a/libGame.so
-#   sha256sum app/src/main/cpp/samp/vendor/bass/libs/*/libbass*.so
-#
-# and paste each 64 hex character digest over the matching <none>. A pin is only
-# worth what this file says it is: two builds with the same commit and these
-# hashes produce the same bytes, a moved branch or a swapped upload does not.
-#
-# libbass_fx.so and libbass_ssl.so are listed because upstream ships them next to
-# libbass.so and the build links against them. If upstream adds another .so, the
-# script names it as "not in the manifest" and skips it; add the line here
-# deliberately, after reading the file.
+# Hashes computed from the pinned upstream commit
+# 0a805d4c3d1adbc0baccd02125901f9987cb1ab1 (kuzia15/SAMP-Mobile).
+# Format: <sha256>  <path relative to client/>
 
-<none>  app/src/main/jniLibs/arm64-v8a/libGame.so
+4c6a7445e30b27afdda781302e4db9bac89c28fc1181b68b1eef16f84d6a282e  app/src/main/jniLibs/arm64-v8a/libGame.so
 
-<none>  app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass.so
-<none>  app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass_fx.so
-<none>  app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass_ssl.so
+b3bcaa5e4c532d32cc57a526903e18eeaec54688ccb5f8994d1694ed3bd3e5e3  app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass.so
+8b0eac805262d18846631432e1d8b7fc16585d17b340717e52e095ae487bb6a7  app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass_fx.so
+d5385047c5eeefb51abb8531a4c9300184c2e2c14d9dc1ec419f6025f9f07721  app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass_ssl.so
 
-<none>  app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass.so
-<none>  app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass_fx.so
-<none>  app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass_ssl.so
+87ec12fd8baec35097e976ceec56640dd846e7020739a0e921a979dd8091e2ad  app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass.so
+dff251673965a8aa412aa6625fe640dd35fe1020d335d0884f4886cf8eaf8c3e  app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass_fx.so
+5deae657d58d15c39e658ae42442b8659773f2814132f5099f45fa0f14ea714a  app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass_ssl.so
 
-<none>  app/src/main/cpp/samp/vendor/bass/libs/x86/libbass.so
-<none>  app/src/main/cpp/samp/vendor/bass/libs/x86/libbass_fx.so
-<none>  app/src/main/cpp/samp/vendor/bass/libs/x86/libbass_ssl.so
+1c0e4823d56df7a9964132c5a1f4062df7325f1272f2284cd4f12eb9b642a264  app/src/main/cpp/samp/vendor/bass/libs/x86/libbass.so
+12a523bea283d0a8118d4be387edeba5d4698163cdccaf139224cca0c1c54213  app/src/main/cpp/samp/vendor/bass/libs/x86/libbass_fx.so
+bcabca5dda31906512605994f69d474db9f46f010459d5a43133effea20c4770  app/src/main/cpp/samp/vendor/bass/libs/x86/libbass_ssl.so
 
-<none>  app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass.so
-<none>  app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass_fx.so
-<none>  app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass_ssl.so
+ede78ee1d200eec0fbe6610000962c97cbac1a325fe6db180b52498e79bade21  app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass.so
+199f2844b31f99ad13bf5cd8b6d70eb764bd20a039bb2765f5922a08d2e4301b  app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass_fx.so
+e568b482282a8f72f96c784b2a1abe36216ff47eab0bea1c8e607141d8a7bf29  app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass_ssl.so
