@@ -405,7 +405,7 @@ public class DataSetupActivity extends AppCompatActivity {
                         ? getString(R.string.data_status_ok, total, megabytes(m.totalBytes()))
                         : getString(R.string.data_status_broken, problems.size(), total);
                 StringBuilder sb = new StringBuilder();
-                String gpuWarning = GpuVariant.warning(new File(GTA));
+                String gpuWarning = GpuVariant.warning(new File(GTA), GpuProbe.detect());
                 if (gpuWarning != null) {
                     sb.append(gpuWarning).append('\n');
                 }
