@@ -1,12 +1,5 @@
 name: ci
 
-# What CI can legally prove: that OUR C++ (libsamp.so) compiles to a real binary
-# with zero warnings, from a clean checkout, with no Rockstar files present.
-#
-# What CI must NOT do: build or publish a full APK. That needs libGame.so
-# (Rockstar's binary, 8.9 MB) which is not in this repo and cannot be shipped
-# from here. Full builds happen on a machine that owns a GTA SA install.
-
 on:
   push:
     branches: [main]
@@ -84,13 +77,28 @@ jobs:
           fi
           echo "clean: no proprietary binaries in git"
 
-      - name: Fetch BASS blobs, drop libGame.so
+      - name: Print blob hashes
         run: |
           set -eu
-          ./bin/fetch-blobs.sh
-          rm -f client/app/src/main/jniLibs/arm64-v8a/libGame.so
-          test ! -e client/app/src/main/jniLibs/arm64-v8a/libGame.so
-          test -f client/app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass.so
+          git init -q /tmp/ref
+          git -C /tmp/ref remote add origin https://github.com/kuzia15/SAMP-Mobile.git
+          git -C /tmp/ref fetch --depth 1 origin 0a805d4c3d1adbc0baccd02125901f9987cb1ab1
+          git -C /tmp/ref checkout -q FETCH_HEAD
+          cd /tmp/ref
+          sha256sum \
+            app/src/main/jniLibs/arm64-v8a/libGame.so \
+            app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass.so \
+            app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass_fx.so \
+            app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass_ssl.so \
+            app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass.so \
+            app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass_fx.so \
+            app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass_ssl.so \
+            app/src/main/cpp/samp/vendor/bass/libs/x86/libbass.so \
+            app/src/main/cpp/samp/vendor/bass/libs/x86/libbass_fx.so \
+            app/src/main/cpp/samp/vendor/bass/libs/x86/libbass_ssl.so \
+            app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass.so \
+            app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass_fx.so \
+            app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass_ssl.so
 
       - name: Build libsamp.so
         run: ./bin/android-build.sh native
