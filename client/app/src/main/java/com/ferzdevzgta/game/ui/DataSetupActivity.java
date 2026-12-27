@@ -22,6 +22,7 @@ import com.ferzdevzgta.game.R;
 import com.ferzdevzgta.game.data.CacheDownloader;
 import com.ferzdevzgta.game.data.CacheManifest;
 import com.ferzdevzgta.game.data.DataEndpoint;
+import com.ferzdevzgta.game.data.GpuVariant;
 import com.ferzdevzgta.game.servers.GameConfig;
 import com.ferzdevzgta.game.servers.ServerEndpoint;
 
@@ -404,6 +405,10 @@ public class DataSetupActivity extends AppCompatActivity {
                         ? getString(R.string.data_status_ok, total, megabytes(m.totalBytes()))
                         : getString(R.string.data_status_broken, problems.size(), total);
                 StringBuilder sb = new StringBuilder();
+                String gpuWarning = GpuVariant.warning(new File(GTA));
+                if (gpuWarning != null) {
+                    sb.append(gpuWarning).append('\n');
+                }
                 int shown = 0;
                 for (String p : problems) {
                     if (shown++ == 40) {
@@ -412,7 +417,7 @@ public class DataSetupActivity extends AppCompatActivity {
                     }
                     sb.append(p).append('\n');
                 }
-                final boolean clean = problems.isEmpty();
+                final boolean clean = problems.isEmpty() && gpuWarning == null;
                 ui.post(() -> {
                     setStatus(text, clean ? Ui.OK : Ui.ERR, clean ? Ui.OK : Ui.ERR,
                             clean ? 1000 : 0);
