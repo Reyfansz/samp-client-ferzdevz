@@ -187,3 +187,11 @@ jobs:
           set -eu
           ./bin/ui-contrast.py
           ./bin/self-test.sh strings
+
+          
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: samp-client-debug-${{ github.sha }}
+          path: client/app/build/outputs/apk/debug/samp-client-debug.apk
+          if-no-files-found: error
