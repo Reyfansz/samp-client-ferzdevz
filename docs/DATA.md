@@ -351,3 +351,46 @@ The legal way to give players a one-tap install is to host a cache **you built
 from your own copy** on your own server and point the client's downloader at it
 (see *Downloading it in the app* above). That is your call, your server, your
 risk, not something this repo does.
+
+## First-run setup in the app
+
+Goal: install, point the app at data the player already owns,
+press one button, enter the server. No manual mod install,
+and no game data is ever hosted or shipped by us.
+
+The app runs three steps, in order, and stops at the first
+failure with a message the player can act on:
+
+1. GPU and texture check. Read the GPU renderer string and
+   map it to a texture variant: PowerVR to `.pvr`, Mali to
+   `.etc`, Adreno to `.dxt`. Then check that
+   `texdb/gta3/gta3.<variant>.dat` exists in the player's
+   data. A mismatch is reported here, before launch, instead
+   of as missing textures in game. Textures are never
+   converted or downloaded; they stay the player's own.
+
+2. Lite pass, in place. The radio streams are replaced with
+   small stubs, the same shape a lite data set uses:
+   `audio/STREAMS/{AA,CH,CO,CR,DS,HC,MH,MR,NJ,RE,RG,TK}.osw`
+   and their `.idx` partners. `AMBIENCE`, `BEATS` and
+   `ADVERTS` are kept. Nothing is deleted outright: every
+   replaced file is recorded in a backup manifest with its
+   original size and sha256, so the pass can be undone.
+   This is `bin/build-cache.sh`'s strip step moved into the
+   app, so the player needs no PC.
+
+3. Mod pack. The `SAMP/` config files are ours to ship.
+   They are fetched as one small pack, verified against a
+   sha256 manifest in the same format as
+   `bin/artconfig.py --manifest`, and extracted into the
+   data tree. `GTASAMP10.b` and `stream.ini` ride along.
+
+After step 3 the play button enables. A second run detects
+the backup manifest and the installed pack, verifies both,
+and skips straight to play.
+
+Not implemented yet: all three steps in the app. Today the
+lite pass exists only as `bin/build-cache.sh` on a PC, the
+texture guard exists in the engine, and the manifest format
+exists in `bin/artconfig.py`. The work is porting, not
+inventing.
