@@ -77,28 +77,13 @@ jobs:
           fi
           echo "clean: no proprietary binaries in git"
 
-      - name: Print blob hashes
+      - name: Fetch BASS blobs, drop libGame.so
         run: |
           set -eu
-          git init -q /tmp/ref
-          git -C /tmp/ref remote add origin https://github.com/kuzia15/SAMP-Mobile.git
-          git -C /tmp/ref fetch --depth 1 origin 0a805d4c3d1adbc0baccd02125901f9987cb1ab1
-          git -C /tmp/ref checkout -q FETCH_HEAD
-          cd /tmp/ref
-          sha256sum \
-            app/src/main/jniLibs/arm64-v8a/libGame.so \
-            app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass.so \
-            app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass_fx.so \
-            app/src/main/cpp/samp/vendor/bass/libs/armeabi-v7a/libbass_ssl.so \
-            app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass.so \
-            app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass_fx.so \
-            app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass_ssl.so \
-            app/src/main/cpp/samp/vendor/bass/libs/x86/libbass.so \
-            app/src/main/cpp/samp/vendor/bass/libs/x86/libbass_fx.so \
-            app/src/main/cpp/samp/vendor/bass/libs/x86/libbass_ssl.so \
-            app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass.so \
-            app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass_fx.so \
-            app/src/main/cpp/samp/vendor/bass/libs/x86_64/libbass_ssl.so
+          ./bin/fetch-blobs.sh
+          rm -f client/app/src/main/jniLibs/arm64-v8a/libGame.so
+          test ! -e client/app/src/main/jniLibs/arm64-v8a/libGame.so
+          test -f client/app/src/main/cpp/samp/vendor/bass/libs/arm64-v8a/libbass.so
 
       - name: Build libsamp.so
         run: ./bin/android-build.sh native
